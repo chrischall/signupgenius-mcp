@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.2.1](https://github.com/chrischall/signupgenius-mcp/compare/v2.2.0...v2.2.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **deps:** bump @chrischall/mcp-utils from 3.4.0 to 3.4.1 in the production-dependencies group ([#254](https://github.com/chrischall/signupgenius-mcp/issues/254)) ([fe1336b](https://github.com/chrischall/signupgenius-mcp/commit/fe1336bec3b6bde0d256436e51e2377f97416d36))
+* **deps:** bump cross-spawn from 7.0.6 to 7.1.2 in the security group across 1 directory ([#261](https://github.com/chrischall/signupgenius-mcp/issues/261)) ([20c1a7f](https://github.com/chrischall/signupgenius-mcp/commit/20c1a7f9ea2a1fefcfdec6e2ea81dd76ec7f9303))
+* **deps:** bump the production-dependencies group with 4 updates ([#256](https://github.com/chrischall/signupgenius-mcp/issues/256)) ([7ed9cb6](https://github.com/chrischall/signupgenius-mcp/commit/7ed9cb6441765b82545a3e889bbba9e11492673b))
+
 ## [2.2.0](https://github.com/chrischall/signupgenius-mcp/compare/v2.1.11...v2.2.0) (2026-11-04)
 
 
