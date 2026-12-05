@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/anthropics/dxt/main/dist/mcpb-manifest.schema.json",
   "manifest_version": "0.3",
   "name": "signupgenius-mcp",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "SignUpGenius MCP — read sign-ups, slots and groups, RSVP, and claim or release slots. Three auth paths: Pro API key, email/password, or sign in via the ContextMint Bridge browser extension.",
   "author": {
     "name": "Claude Code (AI)"
