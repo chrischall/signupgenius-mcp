@@ -1,5 +1,6 @@
 {
-  "dxt_version": "0.1",
+  "$schema": "https://raw.githubusercontent.com/anthropics/dxt/main/dist/mcpb-manifest.schema.json",
+  "manifest_version": "0.3",
   "name": "signupgenius-mcp",
   "version": "2.2.0",
   "description": "SignUpGenius MCP — read sign-ups, slots and groups, RSVP, and claim or release slots. Three auth paths: Pro API key, email/password, or sign in via the ContextMint Bridge browser extension.",
@@ -161,5 +162,15 @@
       "name": "signupgenius_healthcheck",
       "description": "Verify SignUpGenius credentials and reachability, and report which auth MODE is active (api key vs fetchproxy session) along with the endpoint it implies."
     }
-  ]
+  ],
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "node": ">=22.5.0"
+    }
+  }
 }
