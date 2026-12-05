@@ -41,6 +41,7 @@ Anywhere else, add it to `.mcp.json` in your project (or `~/.claude.json`):
 | `SIGNUPGENIUS_USER_KEY` | no | SignUpGenius API key from Pro Tools > API Management. Required ONLY for the slot REPORT tools (filled/available/all participants) — those need a Pro subscription. If both this and email/password are set, the key wins. |
 | `SIGNUPGENIUS_DISABLE_FETCHPROXY` | no | Skip the fetchproxy fallback (missing credentials become a hard error — useful in headless CI). |
 | `SIGNUPGENIUS_SESSION_CACHE` | no | Cache the email/password session on disk between runs (default on). Turn off to disable the on-disk session cache and re-authenticate on every process start. |
+| `SIGNUPGENIUS_SESSION_FILE` | no | Absolute path for the session cache file. Defaults to $MCP_DATA_DIR/.signupgenius-mcp/session.json. |
 | `FETCHPROXY_WS_PORT` | no | Localhost port of the fetchproxy concentrator the ContextMint Bridge extension connects to (default 37149). Every MCP on one machine shares it, so move it for all of them or not at all. |
 | `FETCHPROXY_WS_HOST` | no | Bind interface for the fetchproxy concentrator, a literal IP only (default 127.0.0.1). Keep on loopback; it exists for hosted deployments that run each MCP in its own network namespace. |
 | `FETCHPROXY_IDENTITY_DIR` | no | Absolute path where the fetchproxy long-term identity keypair is stored (default ~/.fetchproxy/identity/). |
