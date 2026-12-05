@@ -247,7 +247,7 @@ describe('resolveAuth', () => {
       const downErr = new FetchproxyBridgeDownError({
         originalError: 'content_script_unreachable',
         retryAttempted: true,
-        op: 'read_cookies',
+        op: 'fetch',
       });
       bootstrapMock.mockRejectedValue(downErr);
       const { refresh } = await resolveAuth();

@@ -41,7 +41,7 @@ describe.each(cases.map(([t]) => t))('session mode rejection: %s', (toolName) =>
     const { handlers } = setupTools(registerReportTools, sessionAccount);
     const err = await handlers
       .get(toolName)!({ signupId: 1 })
-      .catch((e: Error) => e);
+      .then(() => new Error('expected a rejection'), (e: Error) => e);
     expect(err.message).toContain('SIGNUPGENIUS_USER_KEY');
     expect(err.message).toContain('owner-scoped');
     expect(err.message).toContain('signupgenius_list_slots');

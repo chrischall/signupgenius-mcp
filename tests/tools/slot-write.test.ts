@@ -559,7 +559,7 @@ describe('signupgenius_claim_slot', () => {
       });
       const err = await handlers
         .get('signupgenius_claim_slot')!(CLAIM, ACCEPT_CTX)
-        .catch((e: Error) => e);
+        .then(() => new Error('expected a rejection'), (e: Error) => e);
       expect(err.message).toMatch(/IS now listed on the slot/);
       expect(err.message).toMatch(/do NOT resend/i);
       expect(err.message).not.toMatch(/resend with every required answer/);
@@ -572,7 +572,7 @@ describe('signupgenius_claim_slot', () => {
       });
       const err = await handlers
         .get('signupgenius_claim_slot')!(CLAIM, ACCEPT_CTX)
-        .catch((e: Error) => e);
+        .then(() => new Error('expected a rejection'), (e: Error) => e);
       expect(err.message).toMatch(/Slot claim failed: network reset/);
       expect(err.message).toMatch(/could not confirm whether .* recorded/);
       expect(err.message).toMatch(/signupgenius_list_slots/);
@@ -588,7 +588,7 @@ describe('signupgenius_claim_slot', () => {
       });
       const err = await handlers
         .get('signupgenius_claim_slot')!(CLAIM, ACCEPT_CTX)
-        .catch((e: Error) => e);
+        .then(() => new Error('expected a rejection'), (e: Error) => e);
       expect(err.message).toMatch(/could not confirm whether .* recorded/);
       expect(err.message).toMatch(/signupgenius_get_public_signup\.customFields/);
     });
@@ -652,7 +652,7 @@ describe('signupgenius_release_slot', () => {
     );
     expect(del).not.toHaveBeenCalled();
     // …without echoing the stranger's stable member id back (PRIV-1).
-    const err = await handlers.get('signupgenius_release_slot')!(REL).catch((e: Error) => e);
+    const err = await handlers.get('signupgenius_release_slot')!(REL).then(() => new Error('expected a rejection'), (e: Error) => e);
     expect(err.message).not.toMatch(/987654/);
   });
 
@@ -710,7 +710,7 @@ describe('signupgenius_release_slot', () => {
     const { handlers } = claimSetup({ participantPages: [[MINE], [MINE]] });
     const err = await handlers
       .get('signupgenius_release_slot')!(REL, ACCEPT_CTX)
-      .catch((e: Error) => e);
+      .then(() => new Error('expected a rejection'), (e: Error) => e);
     expect(err.message).toMatch(/still listed on the slot/);
     // The delete reported success and the read-back may be stale, so the
     // message must not assert that nothing happened.

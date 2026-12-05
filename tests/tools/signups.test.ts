@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { setupTools, sessionAccount, keyAccount } from './_setup.js';
 import { registerSignUpTools } from '../../src/tools/signups.js';
+import type { KeyAccount, SessionAccount } from '../../src/config.js';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -50,7 +51,7 @@ describe('signupgenius_legacy_get_my_signups', () => {
 describe('view: brief on the canonical reads', () => {
   afterEach(() => vi.useRealTimers());
 
-  function brief(toolName: string, data: unknown, account = sessionAccount) {
+  function brief(toolName: string, data: unknown, account: KeyAccount | SessionAccount = sessionAccount) {
     const { handlers } = setupTools(registerSignUpTools, account, { data, message: [], success: true });
     return handlers.get(toolName)!({ view: 'brief' });
   }
