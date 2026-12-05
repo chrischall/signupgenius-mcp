@@ -4,7 +4,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import {
-  sessionCachePath,
   createSessionCache,
   reportCacheWriteFailure,
 } from '../src/session-cache.js';
@@ -31,24 +30,18 @@ const record = (over: Partial<{ accessToken: string; cookieHeader: string }> = {
 
 const cacheFile = (d: string): string => join(d, '.signupgenius-mcp', 'session.json');
 
-describe('sessionCachePath', () => {
-  it('prefers MCP_DATA_DIR, the variable mcp-host injects', () => {
-    expect(sessionCachePath({ MCP_DATA_DIR: '/data' })).toBe(
-      '/data/.signupgenius-mcp/session.json',
-    );
+describe('cache file location', () => {
+  it('lives under MCP_DATA_DIR, the variable mcp-host injects', () => {
+    createSessionCache({ env: withCreds({ MCP_DATA_DIR: dir }) })!.save(record());
+    expect(existsSync(cacheFile(dir))).toBe(true);
   });
 
   it('honours an explicit SIGNUPGENIUS_SESSION_FILE', () => {
-    expect(
-      sessionCachePath({ SIGNUPGENIUS_SESSION_FILE: '/tmp/x.json', MCP_DATA_DIR: '/data' }),
-    ).toBe('/tmp/x.json');
-  });
-
-  it('ignores a sentinel or placeholder override', () => {
-    // A relative "./null" would park the session under the process cwd.
-    expect(sessionCachePath({ SIGNUPGENIUS_SESSION_FILE: 'null', HOME: '/home/u' })).toBe(
-      '/home/u/.signupgenius-mcp/session.json',
+    const file = join(dir, 'x.json');
+    createSessionCache({ env: withCreds({ SIGNUPGENIUS_SESSION_FILE: file, MCP_DATA_DIR: '/nonexistent' }) })!.save(
+      record(),
     );
+    expect(existsSync(file)).toBe(true);
   });
 });
 

@@ -56,7 +56,7 @@
 
 import { createSessionLifter } from '@fetchproxy/bootstrap';
 import { classifyBridgeError, FetchproxyBridgeDownError } from '@fetchproxy/server';
-import { decodeJwtExp, parseBoolEnv } from '@chrischall/mcp-utils';
+import { decodeJwtExp, messageOf, parseBoolEnv } from '@chrischall/mcp-utils';
 import { loadAccount, type Account, type SessionAccount } from './config.js';
 import { timedFetch } from './http.js';
 import pkg from '../package.json' with { type: 'json' };
@@ -379,7 +379,7 @@ function createBrowserRefresher(): () => Promise<BrowserSession> {
           `SignUpGenius auth: ContextMint Bridge is down (extension service worker unreachable after retry). ${downErr.hint}`,
         );
       }
-      const msg = e instanceof Error ? e.message : String(e);
+      const msg = messageOf(e);
       throw new Error(
         'SignUpGenius auth: no SIGNUPGENIUS_USER_KEY or SIGNUPGENIUS_EMAIL/PASSWORD set, ' +
           `and fetchproxy lift failed: ${msg}`,

@@ -1,7 +1,8 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import type { SignUpGeniusClient } from '../client.js';
 import { z } from 'zod';
-import { schoolMeta, textContent, type MintHint } from './_shared.js';
+import type { MintMeta } from '@chrischall/mcp-utils/mint';
+import { schoolMeta, textContent } from './_shared.js';
 import { briefResponse, briefViewArg, type BriefKind } from './brief.js';
 
 /**
@@ -21,7 +22,7 @@ interface Listing {
   key: string;
   desc: { key: string; session: string };
   /** Context-group hint (`_meta.mint`). */
-  mint: { mint: MintHint };
+  mint: MintMeta<'school'>;
   /** Set on the canonical reads: they take `view: 'brief'`. */
   brief?: BriefKind;
 }

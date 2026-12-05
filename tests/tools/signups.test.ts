@@ -1,4 +1,5 @@
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
+import { restoreEnvAfterEach } from '@chrischall/mcp-utils/test';
 import { setupTools, sessionAccount, keyAccount } from './_setup.js';
 import { registerSignUpTools } from '../../src/tools/signups.js';
 import type { KeyAccount, SessionAccount } from '../../src/config.js';
@@ -49,6 +50,13 @@ describe('signupgenius_legacy_get_my_signups', () => {
 });
 
 describe('view: brief on the canonical reads', () => {
+  // The brief reads dates and "today" in the user's zone (MCP_USER_TZ → host
+  // zone). Pinned to UTC here so the fixtures below mean the same on every
+  // machine; the zone itself is exercised in its own test.
+  restoreEnvAfterEach(['MCP_USER_TZ']);
+  beforeEach(() => {
+    process.env.MCP_USER_TZ = 'UTC';
+  });
   afterEach(() => vi.useRealTimers());
 
   function brief(toolName: string, data: unknown, account: KeyAccount | SessionAccount = sessionAccount) {
@@ -101,6 +109,35 @@ describe('view: brief on the canonical reads', () => {
       `Millis — ${new Date(1800000000000).toISOString().slice(0, 10)} — invited`,
       'Bad date — no date — invited',
     ]);
+  });
+
+  it("reads dates and today in the user's zone, not UTC", async () => {
+    // 9 pm on Nov 4 in New York is already Nov 5 in UTC. An evening event is
+    // on the 4th, and a sheet dated the 4th has not ended yet.
+    process.env.MCP_USER_TZ = 'America/New_York';
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-11-05T02:00:00Z'));
+    const out = parse(
+      await brief('signupgenius_list_signedupfor', [
+        { title: 'Evening Social', startdate: '2026-11-05T00:30:00Z', enddate: '2026-11-05T01:30:00Z' },
+        { title: 'Bake Sale', startdatestring: '2026-11-04 15:00:00' },
+        { title: 'Last Night', enddate: '2026-11-04T03:00:00Z' },
+      ]),
+    );
+    expect(out.data).toEqual([
+      'Evening Social — 2026-11-04 — signed up',
+      'Bake Sale — 2026-11-04 — signed up',
+      'Last Night — 2026-11-03 — ended',
+    ]);
+  });
+
+  it('drops control characters from a title', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-11-04T12:00:00Z'));
+    const out = parse(
+      await brief('signupgenius_list_signedupfor', [{ title: 'Snack\u0007Rota', startdate: '2026-11-08T13:00:00Z' }]),
+    );
+    expect(out.data).toEqual(['Snack Rota — 2026-11-08 — signed up']);
   });
 
   it('caps a line at 120 characters by shortening the title', async () => {

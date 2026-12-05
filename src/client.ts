@@ -1,9 +1,8 @@
 import {
-  EdgeBlockedError,
   McpToolError,
   ModeMismatchError,
   UnreachableError,
-  detectEdgeBlock,
+  assertNotEdgeBlocked,
 } from '@chrischall/mcp-utils';
 import { createSessionCache, reportCacheWriteFailure } from './session-cache.js';
 import { CookieSessionManager } from '@chrischall/mcp-utils/session';
@@ -516,8 +515,7 @@ async function parseEnvelope<T>(
   // would send the user to re-check a credential nobody looked at
   // (chrischall/mcp-host#1015). EdgeBlockedError keeps the real status.
   if (!res.ok) {
-    const edge = detectEdgeBlock({ body: text, headers: res.headers, status: res.status });
-    if (edge) throw new EdgeBlockedError(res.status, edge.vendor, { service: 'SignUpGenius', path: context });
+    assertNotEdgeBlocked({ body: text, headers: res.headers, status: res.status }, { service: 'SignUpGenius', path: context });
   }
   if (res.status === 401 || res.status === 403) throw new AuthError(res.status, msg);
   if (res.status === 404) throw new Error(`SignUpGenius 404 ${context}`);

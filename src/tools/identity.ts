@@ -1,3 +1,4 @@
+import { messageOf } from '@chrischall/mcp-utils';
 import type { SignUpGeniusClient } from '../client.js';
 
 /**
@@ -48,7 +49,7 @@ export async function readProfile(client: SignUpGeniusClient): Promise<ProfileLo
   } catch (err) {
     return {
       status: 'unknown',
-      reason: `profile lookup failed: ${err instanceof Error ? err.message : String(err)}`,
+      reason: `profile lookup failed: ${messageOf(err)}`,
     };
   }
   const row = Array.isArray(data) ? data[0] : data;
