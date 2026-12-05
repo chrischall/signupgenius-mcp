@@ -21,7 +21,7 @@
  * unsupported — same caveat as canvas-parent-mcp's session mode.
  */
 
-import { sessionLoginFlow } from '@chrischall/mcp-utils';
+import { messageOf, sessionLoginFlow } from '@chrischall/mcp-utils';
 import { timedFetch } from './http.js';
 
 export interface SessionLoginInput {
@@ -81,7 +81,7 @@ export async function sessionLogin(input: SessionLoginInput): Promise<SessionLog
     if (postLocation.includes('c.Register')) {
       throw new LoginFailedError('login form rejected the credentials');
     }
-    throw new LoginFailedError(err instanceof Error ? err.message : String(err));
+    throw new LoginFailedError(messageOf(err));
   }
 }
 

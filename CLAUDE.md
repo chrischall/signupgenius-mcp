@@ -59,11 +59,12 @@ Non-https values for any `*_URL`/`*_BASE_URL` override throw `<var> must be an h
 
 ## Commands
 
-- `npm test` — vitest, all mocked, no network. Must stay green.
+- `npm test` — typecheck (`tsconfig.test.json`, the mcp-utils test preset: src **and** tests) then vitest, all mocked, no network. Must stay green.
 - `npm run test:watch` — vitest watch.
 - `npx vitest run tests/tools/<name>.test.ts` — run one file.
 - `npx vitest run -t '<substring>'` — run one test by name.
-- `npm run build` — `tsc` typecheck + esbuild bundle → `dist/bundle.js`.
+- `npm run build` — `tsc` + `mcp-utils-bundle` → `dist/index.js` and `dist/bundle.js`.
+- `npm run skills:check` — the generated `<!-- fleet:* -->` sections in `skills/signupgenius/SKILL.md` match the built server (regenerate with `npx mcp-utils-skill-sections --write` after `npm run build`).
 - `npm run dev` — runs `dist/index.js` with `--env-file=.env` (build first).
 
 `vitest.config.ts` enforces **100% lines/branches/functions/statements** on `src/**` (excl. `src/index.ts`). Coverage gaps fail CI — write the failing test first, then the code.
@@ -92,9 +93,10 @@ src/
                           #   combined with the MCP request's cancellation. Never call bare fetch().
   tools/
     _shared.ts            # textContent() = minifiedResult from @chrischall/mcp-utils; confirmWrite() (see below)
-                          #   + schoolMeta(): the `_meta.mint` context-group hint every tool but the healthcheck carries
+                          #   + schoolMeta = mintMeta('school'): the `_meta.mint` hint every tool but the healthcheck carries
     brief.ts              # view: 'brief' for the two canonical reads (list_signedupfor = whats-on,
-                          #   list_invited = whats-new): untrusted envelope, `-- none` / `-- error:` notes
+                          #   list_invited = whats-new), on mcp-utils briefLine/briefDate/briefResult;
+                          #   dates and "today" in the user's zone (MCP_USER_TZ)
     user.ts               # registerUserTools — signupgenius_get_profile
     groups.ts             # registerGroupTools — list_groups, list/get_group_member, add_group_member (write)
     signups.ts            # registerSignUpTools — list_created_{active,expired,all}, list_invited/signedupfor, legacy_get_my_signups
@@ -198,23 +200,10 @@ At run time the tool reads `getSignupInfo` first and only calls `PreProcessSignu
 - Write a failing test before implementation (TDD). Tool tests live in `tests/tools/<name>.test.ts` and mock `SignUpGeniusClient.request`.
 - Don't add WS-server or protocol-frame logic here. That lives upstream in `@fetchproxy/server` (consumed via `@fetchproxy/bootstrap`). Bugs in extension handshaking, frame validation, or service-worker keepalive belong in the fetchproxy repo.
 
-## Publishing constraints
+## Publishing and versioning
 
-The MCP Registry's [server.schema.json](https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json) caps `server.json`'s `description` at **100 characters**. Values over that fail `mcp-publisher publish` with HTTP 422 (`validation failed: expected length <= 100, location: body.description`). The other description fields (`manifest.json`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`) have no published length constraint and can stay longer.
+The `server.json` 100-char description cap, the list of version-carrying files, and "never hand-bump a version" live in `chrischall/workflows` `docs/fleet-conventions.md`; `tests/packaging.test.ts` (`checkPackaging` / `checkReleaseFiles`) enforces them here.
 
-**That cap is on the TOP-LEVEL `description` only** — the 422 names `body.description`, and it is the server's one-line summary. A per-variable description under `packages[].environmentVariables[]` resolves to the schema's `Input.description`, which declares no `maxLength`: the registry currently serves published ones over 300 characters. Do not shorten a variable's help text to satisfy this rule — that trades real documentation for a constraint that does not apply to it.
-
-Sanity-check before committing a description change:
-
-```bash
-jq -r '.description | length' server.json
-```
-
-## Versioning
-
-Version appears in several places — all must match: `package.json`, `package-lock.json`, `src/index.ts` (`McpServer` constructor), `manifest.json`, `server.json`. Don't bump manually unless explicitly asked — versioning is automated.
-
-<!-- pr-workflow:v3 -->
 ## Pull requests & release notes
 
 Fleet policy — Conventional-Commit PR titles, labels, the auto-review /

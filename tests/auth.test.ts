@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { fakeJwt } from '@chrischall/mcp-utils/test';
 
 // resolveAuth() drives three paths:
 //   1. SIGNUPGENIUS_USER_KEY → Pro key mode (stateless v2/k surface)
@@ -247,7 +248,7 @@ describe('resolveAuth', () => {
       const downErr = new FetchproxyBridgeDownError({
         originalError: 'content_script_unreachable',
         retryAttempted: true,
-        op: 'read_cookies',
+        op: 'fetch',
       });
       bootstrapMock.mockRejectedValue(downErr);
       const { refresh } = await resolveAuth();
@@ -262,11 +263,8 @@ describe('resolveAuth', () => {
     // (observed live — a lift returned a token 7 minutes past exp). Re-reading
     // cookies alone therefore does NOT survive the 30-minute TTL; the
     // refreshToken has to be exchanged for a new access token.
-    const makeJwt = (expSecondsFromNow: number) => {
-      const b64 = (o: unknown) =>
-        Buffer.from(JSON.stringify(o)).toString('base64url');
-      return `${b64({ alg: 'HS256' })}.${b64({ exp: Math.floor(Date.now() / 1000) + expSecondsFromNow })}.sig`;
-    };
+    const makeJwt = (expSecondsFromNow: number) =>
+      fakeJwt({ exp: Math.floor(Date.now() / 1000) + expSecondsFromNow }, { alg: 'HS256' });
 
     it('uses the lifted token as-is when it still has life left', async () => {
       bootstrapMock.mockResolvedValue(

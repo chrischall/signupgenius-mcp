@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { textOf } from '@chrischall/mcp-utils/test';
 import { confirmWrite, textContent } from '../../src/tools/_shared.js';
 import { SignUpGeniusClient } from '../../src/client.js';
 import { sessionAccount, TOKEN_CTX, parseText } from './_setup.js';
@@ -11,8 +12,8 @@ describe('textContent', () => {
   });
 
   it('handles arrays and primitives', () => {
-    expect(textContent([1, 2, 3]).content[0].text).toBe('[1,2,3]');
-    expect(textContent('hello').content[0].text).toBe('"hello"');
+    expect(textOf(textContent([1, 2, 3]))).toBe('[1,2,3]');
+    expect(textOf(textContent('hello'))).toBe('"hello"');
   });
 });
 

@@ -1,6 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
-import { confirmTokenParam } from '@chrischall/mcp-utils';
+import { confirmTokenParam, messageOf } from '@chrischall/mcp-utils';
 import type { SignUpGeniusClient } from '../client.js';
 import { confirmWrite, schoolMeta, textContent } from './_shared.js';
 import { parseSignUpUrl, type SignUpUrlParts } from './public-signup.js';
@@ -260,7 +260,7 @@ export async function findOwnResponse(
   } catch (err) {
     return {
       status: 'unknown',
-      reason: `signedupfor lookup failed: ${err instanceof Error ? err.message : String(err)}`,
+      reason: `signedupfor lookup failed: ${messageOf(err)}`,
     };
   }
   if (!Array.isArray(rows)) {
@@ -410,7 +410,7 @@ export function registerRsvpTool(server: McpServer, client: SignUpGeniusClient):
         // #234: the server can commit and still answer with a 5xx / non-JSON
         // body. Re-read before inviting a resend, because a resend adds a
         // second response.
-        const detail = err instanceof Error ? err.message : String(err);
+        const detail = messageOf(err);
         const after = await findOwnResponse(client, info.id);
         if (after.status === 'found') {
           throw new Error(

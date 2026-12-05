@@ -1,6 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
-import { confirmTokenParam } from '@chrischall/mcp-utils';
+import { confirmTokenParam, messageOf } from '@chrischall/mcp-utils';
 import type { SignUpGeniusClient } from '../client.js';
 import { confirmWrite, schoolMeta, textContent } from './_shared.js';
 import { parseSignUpUrl, type SignUpUrlParts } from './public-signup.js';
@@ -271,14 +271,10 @@ async function findOwnEntry(
   try {
     entries = await fetchAllParticipants(fetcher, listid, slotitemid);
   } catch (err) {
-    return { status: 'unknown', reason: `participant lookup failed: ${errMessage(err)}` };
+    return { status: 'unknown', reason: `participant lookup failed: ${messageOf(err)}` };
   }
   const entry = entries.find((p) => p.member_id === myId);
   return entry ? { status: 'found', entry } : { status: 'none' };
-}
-
-function errMessage(err: unknown): string {
-  return err instanceof Error ? err.message : String(err);
 }
 
 export function registerSlotWriteTools(
@@ -453,7 +449,7 @@ export function registerSlotWriteTools(
           body: payload,
         });
       } catch (err) {
-        const detail = err instanceof Error ? err.message : String(err);
+        const detail = messageOf(err);
         // The failure may be ambiguous: the server can commit the claim and
         // still answer with a 5xx / non-JSON body. Re-read before inviting a
         // resend, because a resend books a SECOND entry.
