@@ -217,3 +217,100 @@ describe('view: brief on the canonical reads', () => {
     expect(out).toEqual({ data: [{ title: 'A' }], success: true });
   });
 });
+
+describe('signupgenius_list_signedupfor: a start/end range on the brief', () => {
+  restoreEnvAfterEach(['MCP_USER_TZ']);
+  beforeEach(() => {
+    process.env.MCP_USER_TZ = 'America/New_York';
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-11-04T17:00:00Z'));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  async function call(data: unknown, args: Record<string, unknown>, tool = 'signupgenius_list_signedupfor') {
+    const { handlers, requestSpy } = setupTools(registerSignUpTools, sessionAccount, { data, success: true });
+    const res = await handlers.get(tool)!(args);
+    return { out: JSON.parse(res.content[0].text), requestSpy };
+  }
+  const lines = async (data: unknown, range: Record<string, unknown>) =>
+    (await call(data, { view: 'brief', ...range })).out.data;
+
+  const DATED = [
+    { title: 'Before', startdate: '2026-11-07' },
+    { title: 'First day', startdate: '2026-11-08' },
+    { title: 'Middle', startdatestring: '2026-11-10 09:00:00' },
+    // 9 pm on the 14th in New York, already the 15th in UTC.
+    { title: 'Last evening', startdate: '2026-11-15T02:00:00Z' },
+    { title: 'After', startdate: '2026-11-15' },
+  ];
+
+  it('keeps the sign-ups dated in the range, both ends included, in the user zone', async () => {
+    expect(await lines(DATED, { start: '2026-11-08', end: '2026-11-14' })).toEqual([
+      'First day — 2026-11-08 — signed up',
+      'Middle — 2026-11-10 — signed up',
+      'Last evening — 2026-11-14 — signed up',
+    ]);
+  });
+
+  it('a missing end is open', async () => {
+    expect(await lines(DATED, { start: '2026-11-15' })).toEqual(['After — 2026-11-15 — signed up']);
+    expect(await lines(DATED, { end: '2026-11-07' })).toEqual(['Before — 2026-11-07 — signed up']);
+  });
+
+  it('matches a sheet with only an end date on that date, the one its line prints', async () => {
+    const rows = [{ title: 'Ends only', enddate: '2026-11-09' }];
+    expect(await lines(rows, { start: '2026-11-09', end: '2026-11-09' })).toEqual([
+      'Ends only — 2026-11-09 — signed up',
+    ]);
+    expect(await lines(rows, { start: '2026-11-10' })).toEqual(['-- none']);
+  });
+
+  it('counts undated sign-ups in one note instead of dropping them', async () => {
+    expect(await lines([{ title: 'Someday' }, null, ...DATED], { start: '2026-11-10', end: '2026-11-10' })).toEqual([
+      '-- 2 with no date not shown',
+      'Middle — 2026-11-10 — signed up',
+    ]);
+  });
+
+  it('counts sheets that started before the range and run into it', async () => {
+    const rows = [
+      { title: 'Season rota', startdate: '2026-09-01', enddate: '2026-12-15' },
+      { title: 'Ends on the first day', startdate: '2026-11-01', enddate: '2026-11-08' },
+      { title: 'Ended the day before', startdate: '2026-11-01', enddate: '2026-11-07' },
+      { title: 'Starts later', startdate: '2026-11-15', enddate: '2026-11-20' },
+    ];
+    expect(await lines(rows, { start: '2026-11-08', end: '2026-11-14' })).toEqual([
+      '-- 2 that started earlier and run into this range not shown',
+      '-- none',
+    ]);
+    // No lower bound: nothing can have started before it.
+    expect(await lines(rows, { end: '2026-08-31' })).toEqual(['-- none']);
+  });
+
+  it('with no dates the brief lists everything, undated included, with no note', async () => {
+    expect(await lines([{ title: 'Someday' }, DATED[0]], {})).toEqual([
+      'Someday — no date — signed up',
+      'Before — 2026-11-07 — signed up',
+    ]);
+  });
+
+  it('never sends the range upstream, and leaves view: full verbatim', async () => {
+    const { out, requestSpy } = await call(DATED, { start: '2026-11-08', end: '2026-11-14' });
+    expect(out).toEqual({ data: DATED, success: true });
+    expect(requestSpy).toHaveBeenCalledWith('/signups/signedupfor');
+  });
+
+  it('refuses a malformed date and a range that ends before it starts', async () => {
+    await expect(lines(DATED, { start: '11/08/2026' })).rejects.toThrow(/Invalid ISO date/);
+    await expect(lines(DATED, { start: '2026-11-14', end: '2026-11-08' })).rejects.toThrow(/end is before start/);
+  });
+
+  it('invitations ignore a range: they are the latest list', async () => {
+    const { out } = await call(
+      [DATED[0]],
+      { view: 'brief', start: '2026-11-08', end: '2026-11-14' },
+      'signupgenius_list_invited',
+    );
+    expect(out.data).toEqual(['Before — 2026-11-07 — invited']);
+  });
+});

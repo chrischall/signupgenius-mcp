@@ -96,7 +96,9 @@ src/
                           #   + schoolMeta = mintMeta('school'): the `_meta.mint` hint every tool but the healthcheck carries
     brief.ts              # view: 'brief' for the two canonical reads (list_signedupfor = whats-on,
                           #   list_invited = whats-new), on mcp-utils briefLine/briefDate/briefResult;
-                          #   dates and "today" in the user's zone (MCP_USER_TZ)
+                          #   dates and "today" in the user's zone (MCP_USER_TZ). list_signedupfor takes an
+                          #   inclusive start/end applied here (no upstream filter is known); list_invited is
+                          #   standing (the latest list, no range). tests/hints.test.ts records both decisions
     user.ts               # registerUserTools — signupgenius_get_profile
     groups.ts             # registerGroupTools — list_groups, list/get_group_member, add_group_member (write)
     signups.ts            # registerSignUpTools — list_created_{active,expired,all}, list_invited/signedupfor, legacy_get_my_signups

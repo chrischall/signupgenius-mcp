@@ -94,8 +94,8 @@ export function confirmWrite(
 
 /**
  * Context-group hints (`_meta.mint`, mcp-host spec 2026-11-03 D4): every
- * SignUpGenius tool is in the `school` group. No tool sets `subject` or `when`
- * — SignUpGenius has no listable set of subjects (the account IS the person)
- * and its listings take no date range.
+ * SignUpGenius tool is in the `school` group. No tool sets `subject`:
+ * SignUpGenius has no listable set of subjects (the account IS the person).
+ * Only `signupgenius_list_signedupfor` takes a date range (`when`).
  */
 export const schoolMeta = mintMeta('school');

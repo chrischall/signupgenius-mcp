@@ -1,9 +1,8 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import type { SignUpGeniusClient } from '../client.js';
-import { z } from 'zod';
 import type { MintMeta } from '@chrischall/mcp-utils/mint';
 import { schoolMeta, textContent } from './_shared.js';
-import { briefResponse, briefViewArg, type BriefKind } from './brief.js';
+import { briefResponse, rangedArgs, standingArgs, type BriefKind } from './brief.js';
 
 /**
  * Sign-up listing tools.
@@ -86,6 +85,7 @@ const LISTINGS: Listing[] = [
     },
     mint: schoolMeta('whats-on', {
       canonical: true,
+      when: { start: 'start', end: 'end' },
       aliases: ['signed up', 'volunteering', 'my slots', 'my sign-ups', 'signupgenius', 'potluck', 'rsvps'],
     }),
     brief: 'signedupfor',
@@ -100,19 +100,24 @@ export function registerSignUpTools(server: McpServer, client: SignUpGeniusClien
     const description = session ? l.desc.session : l.desc.key;
     const kind = l.brief;
     if (kind) {
-      const args = z.object({ view: briefViewArg });
+      const ranged = kind === 'signedupfor';
+      const args = ranged ? rangedArgs : standingArgs;
+      const range = ranged
+        ? ' With view: "brief", start and end (inclusive days) keep only the sign-ups dated in that range; ' +
+          'view: "full" ignores them.'
+        : '';
       server.registerTool(
         l.name,
         {
-          description: `${description} view: "brief" answers one line per sign-up (title — date — status).`,
+          description: `${description} view: "brief" answers one line per sign-up (title — date — status).${range}`,
           annotations: { readOnlyHint: true, openWorldHint: true },
           _meta: l.mint,
           inputSchema: args,
         },
         async (raw) => {
-          const { view } = args.parse(raw);
+          const { view, ...window } = args.parse(raw);
           const data = await client.request(path);
-          return view === 'brief' ? briefResponse(data, kind) : textContent(data);
+          return view === 'brief' ? briefResponse(data, kind, window) : textContent(data);
         },
       );
     } else {
