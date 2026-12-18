@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.3.0](https://github.com/chrischall/signupgenius-mcp/compare/v2.2.0...v2.3.0) (2026-12-18)
+
+
+### Features
+
+* **signups:** filter my sign-ups by a start/end date range in the brief view ([#265](https://github.com/chrischall/signupgenius-mcp/issues/265)) ([f828d95](https://github.com/chrischall/signupgenius-mcp/commit/f828d95724e1b96e5f6fab09688c74c8b03d23b3))
+
+
+### Bug Fixes
+
+* adopt mcp-utils 3.13 shared kit (brief view, mint hints, bridge port) ([#262](https://github.com/chrischall/signupgenius-mcp/issues/262)) ([042a30c](https://github.com/chrischall/signupgenius-mcp/commit/042a30c2e1ef3fd2d1bdaa8c105bfdf9802e9589))
+* **deps:** bump @chrischall/mcp-utils from 3.4.0 to 3.4.1 in the production-dependencies group ([#254](https://github.com/chrischall/signupgenius-mcp/issues/254)) ([fe1336b](https://github.com/chrischall/signupgenius-mcp/commit/fe1336bec3b6bde0d256436e51e2377f97416d36))
+* **deps:** bump cross-spawn from 7.0.6 to 7.1.2 in the security group across 1 directory ([#261](https://github.com/chrischall/signupgenius-mcp/issues/261)) ([20c1a7f](https://github.com/chrischall/signupgenius-mcp/commit/20c1a7f9ea2a1fefcfdec6e2ea81dd76ec7f9303))
+* **deps:** bump the production-dependencies group with 4 updates ([6b23b41](https://github.com/chrischall/signupgenius-mcp/commit/6b23b41fbb97b232863d912f1484aae428aff97b))
+* **deps:** bump the production-dependencies group with 4 updates ([#256](https://github.com/chrischall/signupgenius-mcp/issues/256)) ([7ed9cb6](https://github.com/chrischall/signupgenius-mcp/commit/7ed9cb6441765b82545a3e889bbba9e11492673b))
+
 ## [2.2.0](https://github.com/chrischall/signupgenius-mcp/compare/v2.1.11...v2.2.0) (2026-11-04)
 
 
