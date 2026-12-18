@@ -127,7 +127,7 @@
     },
     {
       "name": "signupgenius_list_signedupfor",
-      "description": "List sign-ups the user has signed up for"
+      "description": "List sign-ups the user has signed up for, optionally within a date range"
     },
     {
       "name": "signupgenius_legacy_get_my_signups",

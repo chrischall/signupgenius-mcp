@@ -1,6 +1,12 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import type { McpServer } from '@modelcontextprotocol/server';
-import { expectMintHintContract, listRegisteredTools, mintHintReport, type ListedTool } from '@chrischall/mcp-utils/test';
+import {
+  expectCanonicalReadContract,
+  expectMintHintContract,
+  listRegisteredTools,
+  mintHintReport,
+  type ListedTool,
+} from '@chrischall/mcp-utils/test';
 import { SignUpGeniusClient } from '../src/client.js';
 import { registerUserTools } from '../src/tools/user.js';
 import { registerHealthcheckTools } from '../src/tools/healthcheck.js';
@@ -84,13 +90,27 @@ describe('_meta.mint', () => {
     ]);
   });
 
-  it('a canonical read takes view: brief, and names no subject or range (SignUpGenius has neither)', () => {
+  it('every canonical read has a recorded range decision', () => {
+    expectCanonicalReadContract(tools, {
+      // My sign-ups happen on days, so "this week" is a question about them.
+      signupgenius_list_signedupfor: 'ranged',
+      // Invitations are "what is new": the latest list, whatever the window.
+      signupgenius_list_invited: 'standing',
+    });
+  });
+
+  it('my sign-ups takes an optional start/end range; invitations takes none', () => {
+    const inputs = (name: string) =>
+      tools.find((t) => t.name === name)!.inputSchema as { properties: Record<string, unknown>; required?: string[] };
+    expect(mintOf('signupgenius_list_signedupfor')?.when).toEqual({ start: 'start', end: 'end' });
+    expect(Object.keys(inputs('signupgenius_list_signedupfor').properties).sort()).toEqual(['end', 'start', 'view']);
+    expect(inputs('signupgenius_list_signedupfor').required ?? []).toEqual([]);
+    expect(Object.keys(inputs('signupgenius_list_invited').properties)).toEqual(['view']);
+  });
+
+  it('a canonical read names no subject (the signed-in account is the person)', () => {
     for (const name of ['signupgenius_list_invited', 'signupgenius_list_signedupfor']) {
-      const tool = tools.find((t) => t.name === name)!;
-      const props = (tool.inputSchema as { properties?: Record<string, { enum?: string[] }> }).properties ?? {};
-      expect(props.view?.enum, name).toContain('brief');
       expect(mintOf(name), name).not.toHaveProperty('subject');
-      expect(mintOf(name), name).not.toHaveProperty('when');
     }
   });
 

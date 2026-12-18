@@ -29,6 +29,8 @@ Set `SIGNUPGENIUS_DISABLE_FETCHPROXY=1` to opt out of the fallback (turns missin
 
 Notes on session-mode sign-up listings: the v3 endpoints `signups/created`, `signups/invited`, and `signups/signedupfor` return the full list in one paginated call (no separate active/expired URLs). The three `signupgenius_list_created_*` tools all map to the same endpoint in session mode; filter by `enddate` client-side. The bonus `signupgenius_legacy_get_my_signups` calls the same backend the SignUpGenius wizard itself uses and sometimes returns fuller data.
 
+`signupgenius_list_signedupfor` with `view: "brief"` takes an optional `start` and `end` (inclusive `YYYY-MM-DD` days in your time zone, `MCP_USER_TZ`) and lists only the sign-ups dated in that range. The date is the one on the line: the sheet's start date, or its end date when it has no start. Sign-ups with no date, and sheets that started before the range and run into it, are counted in a note. `view: "full"` ignores the range. In key mode the listing holds active sign-ups only, so a past range leaves out sheets that have ended. `signupgenius_list_invited` takes no range: it is the latest list of invitations.
+
 Reports outside key mode fail fast with a `KeyModeRequiredError` naming the tool, the mode required and the mode in effect, telling the user to set `SIGNUPGENIUS_USER_KEY` — and pointing at `signupgenius_list_slots`, which answers slot availability for any sheet with no auth at all.
 
 ## Configuration
