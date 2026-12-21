@@ -17,3 +17,9 @@ const { realHome } = isolateStateDir({
   },
 });
 installHomeLeakGuard({ home: realHome, stateDirs: ['.signupgenius-mcp'], removeCreated: true });
+
+// Requests are scripted in every suite, so the 250 ms spacing between them is
+// switched off here; tests/http.test.ts turns it back on to pin it.
+import { configurePacing } from '../src/http.js';
+
+configurePacing({ minIntervalMs: 0 });

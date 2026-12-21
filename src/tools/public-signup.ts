@@ -1,7 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { schoolMeta, textContent } from './_shared.js';
-import { timedFetch } from '../http.js';
+import { backoffFetch } from '../http.js';
 import {
   legacyPost,
   htmlToParagraphs,
@@ -265,7 +265,7 @@ function joinName(first?: string, last?: string): string {
 
 export function registerPublicSignUpTool(
   server: McpServer,
-  fetcher: Fetcher = timedFetch,
+  fetcher: Fetcher = backoffFetch,
 ): void {
   server.registerTool(
     'signupgenius_get_public_signup',
