@@ -90,7 +90,12 @@ src/
                           #   SUG key/session guidance as hint); UnreachableError + ModeMismatchError re-exported
                           #   from @chrischall/mcp-utils.
   http.ts                 # timedFetch(): every upstream fetch goes through it — 30s timeout (REQUEST_TIMEOUT_MS)
-                          #   combined with the MCP request's cancellation. Never call bare fetch().
+                          #   combined with the MCP request's cancellation, paced by one process-wide
+                          #   250 ms throttle. backoffFetch(): READS only — timedFetch + at most 2
+                          #   retries on a 429 (Retry-After, capped). writeFetch(): writes (non-GET API
+                          #   calls, legacy actions not named *.get*, PreProcessSignup, DeletePerson) —
+                          #   a 429 throws RateLimitError at once, never re-sent. Login/refresh stay on
+                          #   timedFetch so a credential is never re-sent. Never call bare fetch().
   tools/
     _shared.ts            # textContent() = minifiedResult from @chrischall/mcp-utils; confirmWrite() (see below)
                           #   + schoolMeta = mintMeta('school'): the `_meta.mint` hint every tool but the healthcheck carries

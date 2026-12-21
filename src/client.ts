@@ -7,7 +7,7 @@ import {
 import { createSessionCache, reportCacheWriteFailure } from './session-cache.js';
 import { CookieSessionManager } from '@chrischall/mcp-utils/session';
 import type { Account } from './config.js';
-import { timedFetch } from './http.js';
+import { backoffFetch, writeFetch } from './http.js';
 
 // Re-exported so tools/tests keep importing the error types from the client
 // module (the shared classes live in @chrischall/mcp-utils since 0.10.x).
@@ -305,7 +305,7 @@ export class SignUpGeniusClient {
     const acct = this.requireAccount() as Extract<Account, { mode: 'session' }>;
     const url = `${acct.legacyBaseUrl}/index.cfm?go=s.PreProcessSignup&URLID=${encodeURIComponent(urlid)}`;
     const res = await this.session!.withSession(async (session) => {
-      const r = await timedFetch(url, {
+      const r = await writeFetch(url, {
         method: 'POST',
         redirect: 'manual',
         headers: {
@@ -364,7 +364,7 @@ export class SignUpGeniusClient {
       `${acct.legacyBaseUrl}/index.cfm?go=s.DeletePerson&id=${encodeURIComponent(String(signupId))}` +
       `&imid=${encodeURIComponent(String(itemMemberId))}&mid=${encodeURIComponent(String(memberId))}`;
     const res = await this.session!.withSession((session) =>
-      timedFetch(url, {
+      writeFetch(url, {
         method: 'GET',
         redirect: 'manual',
         headers: { ...sessionAuthHeaders(session), Accept: 'text/html' },
@@ -404,11 +404,12 @@ export class SignUpGeniusClient {
     const qs = params.toString();
     const url = `${acct.baseUrl}${normalizedPath}${qs ? `?${qs}` : ''}`;
 
+    const method = opts.method ?? 'GET';
     const res = await this.authedFetch(url, {
-      method: opts.method ?? 'GET',
+      method,
       body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
       headers: opts.body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
-    });
+    }, { write: method !== 'GET' });
     return parseEnvelope<T>(res, path, normalizeKeyShape as Normalizer<T>);
   }
 
@@ -423,7 +424,7 @@ export class SignUpGeniusClient {
         body: JSON.stringify(opts.body ?? {}),
         headers: { 'Content-Type': 'application/json' },
       },
-      { legacy: true },
+      { legacy: true, write: !isLegacyRead(action) },
     );
     return parseEnvelope<T>(res, action, normalizeLegacyShape as Normalizer<T>);
   }
@@ -438,8 +439,10 @@ export class SignUpGeniusClient {
   private async authedFetch(
     url: string,
     init: { method: string; body?: BodyInit; headers?: Record<string, string> },
-    opts: { legacy?: boolean } = {},
+    opts: { legacy?: boolean; write?: boolean } = {},
   ): Promise<Response> {
+    // A read's 429 is retried (bounded); a write's is reported at once, never re-sent.
+    const send = opts.write ? writeFetch : backoffFetch;
     const mark = (res: Response): Response => {
       jsonResponses.add(res);
       if (opts.legacy) legacyResponses.add(res);
@@ -448,7 +451,7 @@ export class SignUpGeniusClient {
     if (!this.session) {
       // key mode: stateless, user_key rides in the query string.
       return mark(
-        await timedFetch(url, {
+        await send(url, {
           method: init.method,
           headers: { Accept: 'application/json', ...(init.headers ?? {}) },
           body: init.body,
@@ -457,7 +460,7 @@ export class SignUpGeniusClient {
     }
     return this.session.withSession(async (session) =>
       mark(
-        await timedFetch(url, {
+        await send(url, {
           method: init.method,
           headers: {
             Accept: 'application/json',
@@ -469,6 +472,15 @@ export class SignUpGeniusClient {
       ),
     );
   }
+}
+
+/**
+ * Whether a legacy SUGboxAPI action only reads (`s.getSignupInfo`,
+ * `t.getMySignups`, …). Every other action — `s.processSignUpFormHandler`
+ * and the like — is treated as a write, so its 429 is never re-sent.
+ */
+export function isLegacyRead(action: string): boolean {
+  return /^[a-z]+\.get/i.test(action);
 }
 
 /** Bearer + Cookie headers for a logged-in session. */
