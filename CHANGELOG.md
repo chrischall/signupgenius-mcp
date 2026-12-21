@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.3.1](https://github.com/chrischall/signupgenius-mcp/compare/v2.3.0...v2.3.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **client:** pace requests and back off when the service is rate limiting ([#269](https://github.com/chrischall/signupgenius-mcp/issues/269)) ([e1ea5e9](https://github.com/chrischall/signupgenius-mcp/commit/e1ea5e9b89e3fcbd52813e8488ed2864261a9840))
+* **deps:** bump @modelcontextprotocol/server from 2.5.0 to 2.6.0 in the production-dependencies group ([#267](https://github.com/chrischall/signupgenius-mcp/issues/267)) ([e039065](https://github.com/chrischall/signupgenius-mcp/commit/e0390651a49d783e6d95e093ac2a5dc06e1a3841))
+
 ## [2.3.0](https://github.com/chrischall/signupgenius-mcp/compare/v2.2.0...v2.3.0) (2026-12-18)
 
 
