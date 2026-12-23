@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.3.2](https://github.com/chrischall/signupgenius-mcp/compare/v2.3.1...v2.3.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deps:** bump @chrischall/mcp-utils to 3.17.1 ([#274](https://github.com/chrischall/signupgenius-mcp/issues/274)) ([9893170](https://github.com/chrischall/signupgenius-mcp/commit/989317061f4724386fdf9700e1be8f87f6fbc8a7))
+
+
+### Documentation
+
+* **readme:** say the ContextMint Bridge store listings aren't public yet ([#273](https://github.com/chrischall/signupgenius-mcp/issues/273)) ([5eda4ad](https://github.com/chrischall/signupgenius-mcp/commit/5eda4adf56466e58903b873da1e3d3c3b6aba9d2))
+* **skills:** regenerate the setup section(s) of SKILL.md ([#270](https://github.com/chrischall/signupgenius-mcp/issues/270)) ([5cf43ae](https://github.com/chrischall/signupgenius-mcp/commit/5cf43ae1ad82f93f14bec641f549f82386eb32bd))
+
 ## [2.3.1](https://github.com/chrischall/signupgenius-mcp/compare/v2.3.0...v2.3.1) (2026-12-21)
 
 
