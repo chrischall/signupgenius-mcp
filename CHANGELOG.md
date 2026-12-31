@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.3.3](https://github.com/chrischall/signupgenius-mcp/compare/v2.3.2...v2.3.3) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** bump @chrischall/mcp-utils to 3.17.2 and fetchproxy to 3.10.1 ([#277](https://github.com/chrischall/signupgenius-mcp/issues/277)) ([8186c47](https://github.com/chrischall/signupgenius-mcp/commit/8186c475867f00f1bf2d713b105068a86731a7b3))
+* **deps:** bump the production-dependencies group with 2 updates ([#275](https://github.com/chrischall/signupgenius-mcp/issues/275)) ([8eb5f52](https://github.com/chrischall/signupgenius-mcp/commit/8eb5f52554fe5fa79943d3713437681cf3573a44))
+
 ## [2.3.2](https://github.com/chrischall/signupgenius-mcp/compare/v2.3.1...v2.3.2) (2026-12-23)
 
 
